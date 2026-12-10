@@ -16,28 +16,10 @@ jobs:
           python-version: "3.12"
       - name: Install test deps
         run: pip install pyyaml
+      # First, because a duplicate YAML key is what PyYAML hides and Hermes refuses.
+      - name: Manifest has no duplicate keys and matches the shipped surface
+        run: python check_manifest.py
       - name: Smoke test (fakes, no child process)
         run: python test_plugin.py
       - name: Integration test (real detached process, real SIGTERM)
         run: python test_integration.py
-      - name: Manifest matches the shipped surface
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-
-          m = yaml.safe_load(Path("plugin.yaml").read_text(encoding="utf-8"))
-          assert m["name"] == "lra", m["name"]
-          assert m["manifest_version"] == 2
-          assert m["version"] == "0.1.0"
-          assert sorted(m["provides_tools"]) == [
-              "lra_mission_start", "lra_mission_status", "lra_mission_stop"
-          ], m["provides_tools"]
-          assert m["requires_hermes"].startswith(">="), m["requires_hermes"]
-          assert "requires_env" not in m, "no env vars are required; settings carry them"
-          assert set(m["config_schema"]) == {"lra_command", "model_backend"}
-          for f in ("__init__.py", "tools.py", "schemas.py", "README.md",
-                    "skills/run-an-lra-mission/SKILL.md"):
-              assert Path(f).is_file(), f
-          print("manifest ok")
-          PY
