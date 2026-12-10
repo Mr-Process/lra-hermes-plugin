@@ -60,6 +60,14 @@ def _read_record(handle: str) -> dict | None:
 def _alive(pid: int | None) -> bool:
     if not pid:
         return False
+    # Reap first: a child we signalled stays a zombie until waited on, and a zombie still
+    # answers os.kill(pid, 0), which made a stopped mission read as running.
+    try:
+        reaped, _status = os.waitpid(pid, os.WNOHANG)
+        if reaped == pid:
+            return False
+    except ChildProcessError:
+        pass  # not our child (Hermes restarted): fall back to the existence probe
     try:
         os.kill(pid, 0)
     except (OSError, ProcessLookupError):
