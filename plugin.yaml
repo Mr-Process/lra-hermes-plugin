@@ -1,0 +1,32 @@
+name: lra
+version: 0.1.0
+manifest_version: 2
+license: MIT
+homepage: https://github.com/Mr-Process/long-running-agent
+description: >-
+  Long-Running Agents — run durable, verification-gated software missions that outlive a
+  single chat turn, then watch their checklist and progress.
+author: Jonathon Alexander Powell
+tags: [missions, durable, verification, long-running, agents]
+requires_hermes: ">=0.21.5"
+requires_hermes: ">=0.21.5"
+provides_tools:
+  - lra_mission_start
+  - lra_mission_status
+  - lra_mission_stop
+config_schema:
+  lra_command:
+    type: str
+    default: lra
+    label: LRA CLI command
+    description: >-
+      Path to the `lra` executable (or another command that runs it). Install LRA first with
+      `uv sync` in a checkout of the LRA repo.
+  model_backend:
+    type: str
+    choices: [stub, ollama, openai_compat, claude]
+    default: ollama
+    label: Model backend
+    description: >-
+      Passed to the mission as LRA_MODEL_BACKEND. `ollama` is the $0 default; `stub` is a
+      deterministic test double and never a real run.
